@@ -1,0 +1,101 @@
+# password_checker.py - Password Strength Checker (Capstone Project)
+# This program combines every concept from the Python Basics room:
+#   - Data types & f-strings (Task 2)
+#   - String methods (Task 3)
+#   - Lists & dictionaries (Task 4)
+#   - Operators (Task 5)
+#   - Loops (Task 6)
+#   - Functions (Task 7)
+#   - Error handling (Task 8)
+#   - File I/O (Task 9)
+#   - Libraries (Task 10)
+
+import string
+
+
+def load_common_passwords(filepath):
+    """Load a list of common passwords from a text file."""
+    common = []
+    try:
+        with open(filepath, "r") as f:
+            for line in f:
+                common.append(line.strip().lower())
+    except FileNotFoundError:
+        print(f"Warning: '{filepath}' not found. Skipping common-password check.")
+    return common
+
+
+def check_password(password, common_list):
+    """Evaluate a password and return (score, feedback_list)."""
+    score = 0
+    feedback = []
+
+    # Length checks
+    if len(password) >= 8:
+        score += 1
+    else:
+        feedback.append("Password should be at least 8 characters.")
+
+    if len(password) >= 12:
+        score += 1
+
+    # Character variety checks
+    if any(c in string.ascii_uppercase for c in password):
+        score += 1
+    else:
+        feedback.append("Add at least one uppercase letter.")
+
+    if any(c in string.digits for c in password):
+        score += 1
+    else:
+        feedback.append("Add at least one digit.")
+
+    if any(c in string.punctuation for c in password):
+        score += 1
+    else:
+        feedback.append("Add at least one special character (e.g., !, @, #).")
+
+    # Common password check (overrides all other scoring)
+    if password.lower() in common_list:
+        score = 0
+        feedback = ["This password is in the common-passwords list. Choose another."]
+
+    return score, feedback
+
+
+def main():
+    strength_labels = {
+        0: "Weak", 1: "Weak",
+        2: "Moderate", 3: "Moderate",
+        4: "Strong", 5: "Strong"
+    }
+
+    common_list = load_common_passwords("common_passwords.txt")
+
+    while True:
+        password = input("\nEnter a password to check (or 'quit' to exit): ")
+
+        if password.lower() == "quit":
+            print("Goodbye.")
+            break
+
+        if len(password) == 0:
+            print("Password cannot be empty. Try again.")
+            continue
+
+        score, feedback = check_password(password, common_list)
+        label = strength_labels.get(score, "Unknown")
+
+        print(f"\nStrength: {label} ({score}/5)")
+
+        if feedback:
+            print("Suggestions:")
+            for tip in feedback:
+                print(f"  - {tip}")
+
+        # Log the result (mask the actual password with asterisks)
+        with open("password_log.txt", "a") as log:
+            log.write(f"Password: {'*' * len(password)} | Strength: {label} ({score}/5)\n")
+
+
+main()
